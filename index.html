@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A fast, simple and privacy-conscious Facebook video downloader interface." />
+  <title>Vidlane — Facebook Video Downloader</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --ink: #111630;
+      --muted: #68708c;
+      --line: #e7e9f3;
+      --paper: #fbfbfe;
+      --white: #ffffff;
+      --blue: #3867ff;
+      --indigo: #5c49e8;
+      --purple: #a451e8;
+      --mint: #c9f8eb;
+      --shadow: 0 24px 70px rgba(31, 38, 82, .11);
+      --soft-shadow: 0 12px 34px rgba(31, 38, 82, .08);
+      --radius: 24px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+    body::before { content: ''; position: fixed; inset: -25% -15% auto; height: 650px; z-index: -1; background: radial-gradient(circle at 20% 20%, rgba(146, 192, 255, .35), transparent 35%), radial-gradient(circle at 80% 5%, rgba(221, 178, 255, .32), transparent 31%); filter: blur(18px); pointer-events: none; }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .container { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+    .nav { height: 82px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 700; letter-spacing: -.04em; }
+    .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; color: white; border-radius: 11px; background: linear-gradient(135deg, var(--blue), var(--purple)); box-shadow: 0 8px 20px rgba(79, 91, 231, .3); }
+    .nav-links { display: flex; align-items: center; gap: 30px; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .nav-links a { transition: color .2s ease; }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-cta { padding: 11px 17px; border: 1px solid #dfe2ef; background: rgba(255,255,255,.7); border-radius: 12px; color: var(--ink); }
+    .hero { position: relative; padding: 72px 0 112px; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 68px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; color: #4258c9; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border: 1px solid #d8ddff; border-radius: 99px; background: rgba(255,255,255,.68); }
+    .eyebrow i { width: 7px; height: 7px; background: #41d49c; border-radius: 50%; box-shadow: 0 0 0 4px rgba(65,212,156,.16); }
+    h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -.055em; line-height: 1.02; margin: 0; }
+    h1 { max-width: 680px; margin-top: 22px; font-size: clamp(46px, 6vw, 76px); }
+    .gradient-text { background: linear-gradient(110deg, #2869ff 15%, #674bdf 56%, #c74de6 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero-copy { max-width: 580px; margin: 22px 0 30px; color: var(--muted); font-size: 18px; line-height: 1.65; }
+    .trust { display: flex; flex-wrap: wrap; gap: 18px; color: #7d849c; font-size: 13px; }
+    .trust span { display: inline-flex; gap: 7px; align-items: center; }
+    .trust svg { color: #43b89b; width: 15px; }
+    .download-card { position: relative; z-index: 2; padding: 9px; border: 1px solid rgba(221,224,239,.86); border-radius: 20px; background: rgba(255,255,255,.76); box-shadow: var(--shadow); backdrop-filter: blur(14px); }
+    .input-shell { display: flex; align-items: center; gap: 11px; padding: 5px 6px 5px 15px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    .input-shell > svg { flex: 0 0 auto; color: #6075e9; }
+    .input-shell input { width: 100%; min-width: 0; height: 48px; border: 0; outline: 0; color: var(--ink); background: transparent; font-size: 14px; }
+    .input-shell input::placeholder { color: #9ba1b7; }
+    .ghost-btn { display: inline-flex; align-items: center; gap: 6px; border: 0; color: #59627d; background: transparent; font-size: 13px; font-weight: 700; white-space: nowrap; }
+    .ghost-btn:hover { color: var(--blue); }
+    .primary-btn { display: inline-flex; justify-content: center; align-items: center; gap: 9px; width: 100%; margin-top: 9px; padding: 16px 20px; border: 0; border-radius: 14px; color: white; background: linear-gradient(100deg, #3867ff, #654be5 70%, #a950df); box-shadow: 0 10px 20px rgba(75, 85, 226, .27); font-weight: 700; transition: transform .2s, box-shadow .2s; }
+    .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 26px rgba(75, 85, 226, .34); }
+    .primary-btn:disabled { cursor: wait; opacity: .75; transform: none; }
+    .status { min-height: 20px; padding: 8px 8px 1px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .status.error { color: #c33f61; }
+    .status.success { color: #228c73; }
+    .preview-wrap { position: relative; min-height: 405px; display: grid; place-items: center; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(2px); }
+    .orb.one { width: 250px; height: 250px; top: 20px; right: 10px; background: linear-gradient(145deg, rgba(143, 170, 255,.8), rgba(209, 143, 247,.38)); }
+    .orb.two { width: 110px; height: 110px; bottom: 36px; left: 20px; background: rgba(166, 240, 217, .85); }
+    .preview-card { position: relative; width: min(440px, 100%); padding: 14px; border: 1px solid rgba(255,255,255,.8); border-radius: 28px; background: rgba(255,255,255,.78); box-shadow: 0 30px 80px rgba(54, 65, 145, .2); transform: rotate(3deg); backdrop-filter: blur(15px); }
+    .video-art { position: relative; height: 285px; overflow: hidden; border-radius: 19px; background: linear-gradient(145deg, #202a62, #493ab6 48%, #d35cc7); }
+    .video-art::before { content: ''; position: absolute; inset: 0; opacity: .75; background: radial-gradient(circle at 68% 28%, #a3b5ff 0 4%, transparent 5%), radial-gradient(circle at 50% 72%, rgba(255,255,255,.24), transparent 30%), linear-gradient(120deg, transparent 40%, rgba(255,255,255,.16) 41%, transparent 46%); }
+    .mountain { position: absolute; bottom: 0; width: 0; height: 0; border-left: 145px solid transparent; border-right: 145px solid transparent; border-bottom: 180px solid rgba(7, 17, 56, .48); }
+    .mountain.back { left: 5%; transform: scale(.8); border-bottom-color: rgba(71, 66, 160, .8); }
+    .mountain.front { right: -6%; transform: scale(1.1); }
+    .play { position: absolute; inset: 0; margin: auto; width: 70px; height: 70px; display: grid; place-items: center; border-radius: 50%; color: white; background: rgba(255,255,255,.22); border: 1px solid rgba(255,255,255,.62); backdrop-filter: blur(8px); box-shadow: 0 12px 35px rgba(0,0,0,.2); }
+    .preview-meta { display: flex; align-items: center; justify-content: space-between; padding: 14px 3px 2px; }
+    .preview-title { font-family: 'Space Grotesk'; font-weight: 700; font-size: 15px; }
+    .preview-sub { margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .quality { padding: 7px 10px; border-radius: 8px; color: #4a45b5; background: #ecebff; font-size: 11px; font-weight: 800; }
+    section { padding: 92px 0; }
+    .section-head { max-width: 650px; margin-bottom: 42px; }
+    .kicker { margin-bottom: 14px; color: #5a60d9; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    h2 { font-size: clamp(34px, 4vw, 50px); }
+    .section-desc { margin-top: 16px; color: var(--muted); font-size: 16px; line-height: 1.65; }
+    .features { background: #fff; border-top: 1px solid #eef0f6; border-bottom: 1px solid #eef0f6; }
+    .feature-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .feature-card { padding: 25px 22px; border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, #fff, #fbfbff); transition: transform .2s, box-shadow .2s; }
+    .feature-card:hover { transform: translateY(-5px); box-shadow: var(--soft-shadow); }
+    .icon-box { width: 42px; height: 42px; display: grid; place-items: center; color: #5260dd; border-radius: 13px; background: #eff0ff; }
+    .feature-card h3 { margin-top: 20px; font-size: 17px; letter-spacing: -.03em; }
+    .feature-card p { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .step { position: relative; padding: 28px 28px 30px; border-radius: 20px; background: #151b42; color: white; overflow: hidden; }
+    .step:nth-child(2) { background: linear-gradient(135deg, #3f42b6, #6551d9); }
+    .step:nth-child(3) { background: linear-gradient(135deg, #3969e9, #4b89e8); }
+    .step-num { color: rgba(255,255,255,.55); font-family: 'Space Grotesk'; font-size: 12px; font-weight: 700; letter-spacing: .1em; }
+    .step h3 { margin-top: 52px; font-size: 22px; letter-spacing: -.04em; }
+    .step p { margin: 10px 0 0; color: rgba(255,255,255,.7); font-size: 14px; line-height: 1.6; }
+    .step svg { position: absolute; right: 22px; top: 22px; color: rgba(255,255,255,.23); width: 34px; height: 34px; }
+    .faq { background: #fff; }
+    .faq-layout { display: grid; grid-template-columns: .75fr 1.25fr; gap: 70px; align-items: start; }
+    .faq-list { border-top: 1px solid var(--line); }
+    details { border-bottom: 1px solid var(--line); }
+    summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 21px 0; list-style: none; cursor: pointer; font-size: 15px; font-weight: 700; }
+    summary::-webkit-details-marker { display: none; }
+    summary svg { color: #6c73a1; transition: transform .2s; }
+    details[open] summary svg { transform: rotate(180deg); }
+    details p { max-width: 680px; margin: -6px 0 22px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .result { display: none; margin-top: 20px; padding: 18px; border: 1px solid #d9ddfb; border-radius: 19px; background: linear-gradient(135deg, #f7f8ff, #fff); }
+    .result.visible { display: block; animation: rise .45s ease both; }
+    .result-grid { display: grid; grid-template-columns: 130px 1fr; gap: 16px; }
+    .result-thumb { width: 130px; height: 98px; overflow: hidden; border-radius: 12px; background: #e9ecff; object-fit: cover; }
+    .result-title { margin: 2px 0 5px; font-family: 'Space Grotesk'; font-size: 18px; font-weight: 700; }
+    .result-duration { color: var(--muted); font-size: 12px; }
+    .download-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .download-link, .secondary-btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 12px; border: 0; border-radius: 10px; font-size: 12px; font-weight: 800; }
+    .download-link { color: #fff; background: #3d5de6; }
+    .download-link.sd { color: #445078; background: #e9ecf9; }
+    .secondary-btn { color: #4d56d1; background: #eeefff; }
+    .result-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+    .footer { padding: 42px 0 30px; color: #7b8197; font-size: 13px; }
+    .footer-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 30px; padding-bottom: 35px; border-bottom: 1px solid var(--line); }
+    .footer .brand { color: var(--ink); }
+    .footer-copy { max-width: 300px; margin-top: 14px; line-height: 1.6; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 24px; }
+    .footer-links a:hover { color: var(--ink); }
+    .footer-bottom { display: flex; justify-content: space-between; gap: 20px; padding-top: 24px; }
+    .disclaimer { max-width: 650px; }
+    .loader { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 900px) { .hero-grid, .faq-layout { grid-template-columns: 1fr; gap: 40px; } .hero { padding-top: 44px; } .preview-wrap { min-height: 340px; } .feature-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 620px) { .container { width: min(100% - 28px, 1160px); } .nav { height: 70px; } .nav-links a:not(.nav-cta) { display: none; } .hero { padding: 40px 0 70px; } h1 { font-size: 47px; } .hero-copy { font-size: 16px; } .input-shell { flex-wrap: wrap; padding: 10px 12px; } .input-shell input { flex-basis: calc(100% - 35px); height: 34px; } .ghost-btn { margin-left: 23px; } .feature-grid, .steps { grid-template-columns: 1fr; } .preview-card { transform: rotate(0); } .video-art { height: 240px; } section { padding: 68px 0; } .footer-top, .footer-bottom { flex-direction: column; } .footer-links { gap: 14px 20px; } }
+  </style>
+</head>
+<body>
+  <header class="container nav">
+    <a href="#top" class="brand" aria-label="Vidlane home"><span class="brand-mark"><i data-lucide="play" width="17" fill="currentColor"></i></span>vidlane</a>
+    <nav class="nav-links" aria-label="Main navigation"><a href="#features">Features</a><a href="#how-it-works">How it works</a><a href="#faq">FAQ</a><a href="#download" class="nav-cta">Try it free <i data-lucide="arrow-up-right" width="14"></i></a></nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="download">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow"><i></i> Fast, simple video saving</span>
+          <h1>Download Facebook Videos <span class="gradient-text">in Seconds</span></h1>
+          <p class="hero-copy">Save your favorite Facebook videos in high quality. Fast, simple, and free. No registration required.</p>
+          <div class="download-card" aria-label="Facebook video downloader">
+            <div class="input-shell">
+              <i data-lucide="facebook" width="19"></i>
+              <input id="videoUrl" type="url" inputmode="url" autocomplete="off" placeholder="Paste your Facebook video link here..." aria-label="Facebook video URL" />
+              <button class="ghost-btn" id="pasteBtn" type="button"><i data-lucide="clipboard" width="15"></i>Paste</button>
+              <button class="ghost-btn" id="clearBtn" type="button"><i data-lucide="x" width="15"></i>Clear</button>
+            </div>
+            <button class="primary-btn" id="downloadBtn" type="button"><span class="button-label">Download video</span><i data-lucide="arrow-right" width="17"></i></button>
+            <div class="status" id="status" role="status" aria-live="polite">Only process videos you own or have permission to save.</div>
+            <div class="result" id="result" aria-live="polite"></div>
+          </div>
+          <div class="trust"><span><i data-lucide="check-circle-2"></i>No registration</span><span><i data-lucide="check-circle-2"></i>Free to use</span><span><i data-lucide="check-circle-2"></i>Simple & fast</span></div>
+        </div>
+        <div class="preview-wrap" aria-label="Decorative video preview illustration">
+          <div class="orb one"></div><div class="orb two"></div>
+          <div class="preview-card"><div class="video-art"><div class="mountain back"></div><div class="mountain front"></div><div class="play"><i data-lucide="play" fill="currentColor" width="27"></i></div></div><div class="preview-meta"><div><div class="preview-title">Your next favorite video</div><div class="preview-sub">Ready when you are · HD quality</div></div><span class="quality">HD</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" id="features"><div class="container"><div class="section-head"><div class="kicker">Why Vidlane</div><h2>A better way to save the moments that matter.</h2><p class="section-desc">A focused downloader experience with less friction, fewer steps, and a clear commitment to responsible use.</p></div><div class="feature-grid">
+      <article class="feature-card"><div class="icon-box"><i data-lucide="zap"></i></div><h3>Fast downloads</h3><p>Get your accessible videos without unnecessary steps or confusing screens.</p></article>
+      <article class="feature-card"><div class="icon-box"><i data-lucide="sparkles"></i></div><h3>Free to use</h3><p>Enjoy a simple video-saving experience without subscriptions or hidden fees.</p></article>
+      <article class="feature-card"><div class="icon-box"><i data-lucide="user-round-x"></i></div><h3>No registration</h3><p>Start using the downloader without creating an account or sharing personal details.</p></article>
+      <article class="feature-card"><div class="icon-box"><i data-lucide="mouse-pointer-2"></i></div><h3>Simple interface</h3><p>Just paste a link, review the available options, and choose your quality.</p></article>
+    </div></div></section>
+
+    <section id="how-it-works"><div class="container"><div class="section-head"><div class="kicker">How it works</div><h2>Three steps. Zero guesswork.</h2><p class="section-desc">Vidlane keeps the workflow transparent from link to download.</p></div><div class="steps">
+      <article class="step"><span class="step-num">01 — COPY</span><i data-lucide="copy"></i><h3>Copy Facebook Video URL</h3><p>Copy the link of a video you own or have permission to download.</p></article>
+      <article class="step"><span class="step-num">02 — PASTE</span><i data-lucide="link-2"></i><h3>Paste Your Link</h3><p>Insert the Facebook video URL into the downloader above.</p></article>
+      <article class="step"><span class="step-num">03 — SAVE</span><i data-lucide="download"></i><h3>Download Your Video</h3><p>Choose an available quality and download your video.</p></article>
+    </div></div></section>
+
+    <section class="faq" id="faq"><div class="container faq-layout"><div class="section-head"><div class="kicker">Questions, answered</div><h2>Good to know before you download.</h2><p class="section-desc">Actual availability depends on your configured backend, source accessibility, permissions, and platform restrictions.</p></div><div class="faq-list">
+      <details><summary>How do I download a Facebook video?<i data-lucide="chevron-down" width="18"></i></summary><p>Copy a publicly accessible Facebook video URL, paste it into the field above, and select one of the download qualities returned by the configured backend.</p></details>
+      <details><summary>Is this Facebook downloader free?<i data-lucide="chevron-down" width="18"></i></summary><p>The interface is free to use. Any backend service you connect may have its own limits, pricing, or usage requirements.</p></details>
+      <details><summary>Can I download videos in HD?<i data-lucide="chevron-down" width="18"></i></summary><p>HD is available only when the configured backend supplies an HD download URL for the source video.</p></details>
+      <details><summary>Does this website require registration?<i data-lucide="chevron-down" width="18"></i></summary><p>No registration is required to use this static frontend.</p></details>
+      <details><summary>Why is my Facebook video link not working?<i data-lucide="chevron-down" width="18"></i></summary><p>The URL may be invalid, private, unavailable to the backend, rate-limited, or blocked by a network/CORS configuration. Try a public link you are authorized to save.</p></details>
+      <details><summary>Can I download private Facebook videos?<i data-lucide="chevron-down" width="18"></i></summary><p>No. This service does not bypass privacy settings, login requirements, access controls, or DRM. Only process videos you own or have permission to save.</p></details>
+    </div></div></section>
+  </main>
+
+  <footer class="footer"><div class="container"><div class="footer-top"><div><a href="#top" class="brand"><span class="brand-mark"><i data-lucide="play" width="17" fill="currentColor"></i></span>vidlane</a><p class="footer-copy">A focused, responsible way to save publicly accessible Facebook videos.</p></div><div class="footer-links"><a href="#features">About</a><a href="#faq">Privacy Policy</a><a href="#faq">Terms of Service</a><a href="mailto:hello@example.com">Contact</a></div></div><div class="footer-bottom"><span>© 2026 Vidlane. All rights reserved.</span><span class="disclaimer">Only download videos you own or have permission to save. Respect creators' rights and platform policies.</span></div></div></footer>
+
+  <script>
+    /* Configure your authorized backend endpoint here. Never place secret API keys in this file. */
+    const API_ENDPOINT = "YOUR_API_ENDPOINT_HERE";
+    const REQUEST_TIMEOUT_MS = 20000;
+
+    const $ = (selector) => document.querySelector(selector);
+    const input = $('#videoUrl');
+    const statusEl = $('#status');
+    const resultEl = $('#result');
+    const downloadBtn = $('#downloadBtn');
+
+    function isAcceptedFacebookUrl(value) {
+      try {
+        const url = new URL(value);
+        if (!['http:', 'https:'].includes(url.protocol)) return false;
+        const host = url.hostname.toLowerCase().replace(/^www\./, '');
+        return host === 'facebook.com' || host.endsWith('.facebook.com') || host === 'fb.watch';
+      } catch (_) { return false; }
+    }
+
+    function normalizeDownloads(payload) {
+      const candidates = payload?.downloads || payload?.data?.downloads || payload?.data?.formats || payload?.formats || [];
+      const list = Array.isArray(candidates) ? candidates : Object.entries(candidates || {}).map(([quality, url]) => ({ quality, url }));
+      return list.map(item => ({ quality: item.quality || item.label || item.resolution || 'Download', url: item.url || item.download_url || item.downloadUrl })).filter(item => typeof item.url === 'string' && /^https?:\/\//i.test(item.url));
+    }
+
+    async function fetchFacebookVideo(url) {
+      if (!isAcceptedFacebookUrl(url)) throw new Error('Please enter a valid public Facebook or fb.watch video URL.');
+      if (!API_ENDPOINT || API_ENDPOINT === 'YOUR_API_ENDPOINT_HERE') throw new Error('The downloader backend is not configured yet. Set API_ENDPOINT in the script before deploying.');
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+      try {
+        const response = await fetch(API_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ url }), signal: controller.signal });
+        if (response.status === 429) throw new Error('The backend is rate-limited. Please wait a moment and try again.');
+        if (!response.ok) throw new Error(`The backend returned an error (${response.status}).`);
+        const payload = await response.json();
+        if (payload.success === false) throw new Error(payload.message || payload.error || 'The backend could not process this video.');
+        const downloads = normalizeDownloads(payload);
+        if (!downloads.length) throw new Error('No downloadable formats were returned for this video.');
+        return { title: payload.title || payload.data?.title || 'Facebook Video', thumbnail: payload.thumbnail || payload.data?.thumbnail || '', duration: payload.duration || payload.data?.duration || '', downloads };
+      } catch (error) {
+        if (error.name === 'AbortError') throw new Error('The request timed out. Please try again or check your backend.');
+        if (error instanceof TypeError) throw new Error('Could not reach the backend. Check its URL, CORS policy, and availability.');
+        throw error;
+      } finally { clearTimeout(timeout); }
+    }
+
+    function setStatus(message, type = '') { statusEl.textContent = message; statusEl.className = `status ${type}`; }
+    function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[char])); }
+    function renderResult(video) {
+      const thumb = video.thumbnail ? `<img class="result-thumb" src="${escapeHtml(video.thumbnail)}" alt="Video thumbnail" onerror="this.style.display='none'">` : `<div class="result-thumb" aria-hidden="true"></div>`;
+      const options = video.downloads.map((item, index) => `<a class="download-link ${index ? 'sd' : ''}" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" download><i data-lucide="download" width="14"></i>${escapeHtml(item.quality)}</a>`).join('');
+      resultEl.innerHTML = `<div class="result-grid">${thumb}<div><div class="result-title">${escapeHtml(video.title)}</div><div class="result-duration">${video.duration ? `Duration · ${escapeHtml(video.duration)}` : 'Download options supplied by your backend'}</div><div class="download-options">${options}</div></div></div><div class="result-tools"><button class="secondary-btn" id="copyVideoBtn" type="button"><i data-lucide="copy" width="14"></i>Copy video link</button><button class="secondary-btn" id="newDownloadBtn" type="button"><i data-lucide="rotate-ccw" width="14"></i>New download</button></div>`;
+      resultEl.classList.add('visible');
+      lucide.createIcons();
+      $('#copyVideoBtn').addEventListener('click', async () => { try { await navigator.clipboard.writeText(input.value); setStatus('Video link copied to your clipboard.', 'success'); } catch (_) { setStatus('Copy failed. Please copy the URL manually.', 'error'); } });
+      $('#newDownloadBtn').addEventListener('click', () => { input.value = ''; resultEl.classList.remove('visible'); setStatus('Only process videos you own or have permission to save.'); input.focus(); });
+    }
+
+    $('#pasteBtn').addEventListener('click', async () => { try { input.value = await navigator.clipboard.readText(); setStatus(input.value ? 'Link pasted. Ready to process.' : 'Your clipboard is empty.'); } catch (_) { setStatus('Clipboard access was blocked. Paste the link manually.', 'error'); input.focus(); } });
+    $('#clearBtn').addEventListener('click', () => { input.value = ''; resultEl.classList.remove('visible'); setStatus('Only process videos you own or have permission to save.'); input.focus(); });
+    downloadBtn.addEventListener('click', async () => {
+      const url = input.value.trim();
+      if (!url) { setStatus('Paste a Facebook video URL to continue.', 'error'); input.focus(); return; }
+      downloadBtn.disabled = true;
+      downloadBtn.innerHTML = '<span class="loader"></span><span>Checking video…</span>';
+      resultEl.classList.remove('visible'); setStatus('Contacting the configured backend…');
+      try { const video = await fetchFacebookVideo(url); renderResult(video); setStatus('Video processed. Choose an available quality below.', 'success'); }
+      catch (error) { setStatus(error.message, 'error'); }
+      finally { downloadBtn.disabled = false; downloadBtn.innerHTML = '<span class="button-label">Download video</span><i data-lucide="arrow-right" width="17"></i>'; lucide.createIcons(); }
+    });
+    input.addEventListener('keydown', event => { if (event.key === 'Enter') downloadBtn.click(); });
+    lucide.createIcons();
+  </script>
+</body>
+</html>
